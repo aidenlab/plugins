@@ -28,7 +28,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Geenee",
-        "shortDescription": "Explore genomes, Hi-C maps and 3D chromatin",
+        "shortDescription": "Agentic browser for genomic data in all dimensions!",
         "longDescription": "Drive Geenee by typing plain requests: one page beside the chat holds the igv genome browser, the Juicebox Hi-C contact-map viewer and the Spacewalk 3D chromatin viewer. Search ENCODE and 4DN for maps and tracks, load them, navigate to genes and loci, look at 3D structure, compare views, and share links. The page opens in a browser tab that must stay open while you work. Connects to the Aiden Lab's hosted MCP server; no account is needed.",
         "developerName": "The Aiden Lab",
         "category": "Science",
