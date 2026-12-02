@@ -15,7 +15,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "plugins", "geenee", "skills
 GROUPS = [
     ("Opening and sharing the Workspace", ["open_geenee", "share_geenee"]),
     ("IGV: navigation", ["igv_go_to_gene", "igv_go_to_locus", "igv_zoom_in", "igv_zoom_out", "igv_change_genome"]),
-    ("IGV: tracks and data", ["igv_search_catalogues", "igv_load_tracks", "igv_remove_track", "igv_set_track_height"]),
+    ("IGV: tracks and data", ["igv_search_catalogues", "igv_query_encode", "igv_load_tracks", "igv_remove_track", "igv_set_track_height"]),
     ("IGV: track appearance", ["igv_rename_track", "igv_set_track_color", "igv_set_data_range", "igv_set_signal_style",
                                "igv_set_display_mode", "igv_set_color_by", "igv_group_reads", "igv_show_track_parts",
                                "igv_set_visibility_window", "igv_set_arcs"]),
@@ -23,7 +23,7 @@ GROUPS = [
                                       "igv_get_shareable_url"]),
     ("Juicebox: status and help", ["juicebox_get_server_status", "juicebox_help"]),
     ("Juicebox: finding data", ["juicebox_search_map_catalogs", "juicebox_get_map_details", "juicebox_search_encode_hic",
-                                "juicebox_search_encode", "juicebox_list_data_sources", "juicebox_get_data_source_statistics"]),
+                                "juicebox_search_encode", "juicebox_query_encode", "juicebox_list_data_sources", "juicebox_get_data_source_statistics"]),
     ("Juicebox: maps and navigation", ["juicebox_load_map", "juicebox_load_control_map", "juicebox_goto_locus", "juicebox_zoom_in",
                                        "juicebox_zoom_out", "juicebox_select_normalization", "juicebox_set_color_scale",
                                        "juicebox_set_map_foreground_color", "juicebox_set_map_background_color"]),

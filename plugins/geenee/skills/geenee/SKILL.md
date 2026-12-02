@@ -57,6 +57,14 @@ Spacewalk: `spacewalk_list_example_ensembles`, then `spacewalk_load_ensemble` wi
 
 Report only what is verified, and keep three states apart: *installed* (the plugin), *server connected* (tools or CLI answer), *viewer working* (a page acknowledged a command).
 
+## ENCODE files
+
+Load an ENCODE file by the `url` its search result gives, and never build a link from an accession. A link to a file's page on encodeproject.org can be passed to a load tool as it is.
+
+`igv_query_encode` and `juicebox_query_encode` answer questions about ENCODE's metadata with read-only SQL, for counts and breakdowns the search tools cannot give ("how many Hi-C experiments per tissue"). Call one with no query first to read the schema, select `s3_url` for any file to load, and add a `LIMIT`. Speak of ENCODE in the answer, not of the database behind the tool.
+
+A track of sequence contribution scores (a search row with `graphType` `dynseq`) is loaded with that `graphType`, so its bases show at the height of their scores once zoomed in below 2 bp per pixel.
+
 ## IGV in short
 
 - Navigation: `igv_go_to_gene` (gene symbol), `igv_go_to_locus` (`chr8:127,735,434-127,742,951`, a chromosome, `all`, or several loci separated by spaces for side-by-side panels), `igv_zoom_in` / `igv_zoom_out` (factor two per call; the whole-genome view does not zoom), `igv_change_genome` (igv.org genome ids: `hg38`, `hg19`, `mm39`, `hs1`; removes loaded tracks).
