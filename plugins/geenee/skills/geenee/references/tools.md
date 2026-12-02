@@ -1,16 +1,16 @@
 # Geenee tool reference
 
-Generated from the live server's `tools/list` (67 tools) by `scripts/gen-tools-md.py`. Call them as MCP tools when the connector is present, or as `geenee.py call <name> '<json>'` otherwise; names and arguments are identical. Every tool except `open_geenee` also takes `room` (string, required): the Room id from the reply of `open_geenee`. It is left out of the argument lists below; the CLI fills it in.
+Generated from the live server's `tools/list` (69 tools) by `scripts/gen-tools-md.py`. Call them as MCP tools when the connector is present, or as `geenee.py call <name> '<json>'` otherwise; names and arguments are identical. Every tool except `open_geenee` also takes `room` (string, required): the Room id from the reply of `open_geenee`. It is left out of the argument lists below; the CLI fills it in.
 
 ## Contents
 
 - Opening and sharing the Workspace: `open_geenee`, `share_geenee`
 - IGV: navigation: `igv_go_to_gene`, `igv_go_to_locus`, `igv_zoom_in`, `igv_zoom_out`, `igv_change_genome`
-- IGV: tracks and data: `igv_search_catalogues`, `igv_load_tracks`, `igv_remove_track`, `igv_set_track_height`
+- IGV: tracks and data: `igv_search_catalogues`, `igv_query_encode`, `igv_load_tracks`, `igv_remove_track`, `igv_set_track_height`
 - IGV: track appearance: `igv_rename_track`, `igv_set_track_color`, `igv_set_data_range`, `igv_set_signal_style`, `igv_set_display_mode`, `igv_set_color_by`, `igv_group_reads`, `igv_show_track_parts`, `igv_set_visibility_window`, `igv_set_arcs`
 - IGV: view, state and sharing: `igv_set_crosshairs`, `igv_set_centre_line`, `igv_set_controls`, `igv_read_session_summary`
 - Juicebox: status and help: `juicebox_get_server_status`, `juicebox_help`
-- Juicebox: finding data: `juicebox_search_map_catalogs`, `juicebox_get_map_details`, `juicebox_search_encode_hic`, `juicebox_search_encode`, `juicebox_list_data_sources`, `juicebox_get_data_source_statistics`
+- Juicebox: finding data: `juicebox_search_map_catalogs`, `juicebox_get_map_details`, `juicebox_search_encode_hic`, `juicebox_search_encode`, `juicebox_query_encode`, `juicebox_list_data_sources`, `juicebox_get_data_source_statistics`
 - Juicebox: maps and navigation: `juicebox_load_map`, `juicebox_load_control_map`, `juicebox_goto_locus`, `juicebox_zoom_in`, `juicebox_zoom_out`, `juicebox_select_normalization`, `juicebox_set_color_scale`, `juicebox_set_map_foreground_color`, `juicebox_set_map_background_color`
 - Juicebox: panels: `juicebox_list_panels`, `juicebox_close_panel`, `juicebox_show_panel_controls`
 - Juicebox: tracks: `juicebox_load_track`, `juicebox_list_tracks`, `juicebox_remove_track`, `juicebox_set_track_color`, `juicebox_set_track_name`, `juicebox_set_track_data_range`, `juicebox_set_track_autoscale`, `juicebox_set_track_log_scale`
@@ -22,13 +22,13 @@ Generated from the live server's `tools/list` (67 tools) by `scripts/gen-tools-m
 
 ### `open_geenee`
 
-Call this first in a conversation, before any other geenee tool, so the user is shown geenee's Card before any viewer acts; and first again whenever a geenee tool replies that the Room has expired. Call it even when the user only greets geenee or one of its viewers ("hello geenee", "launch geenee", "hi igv", "hello juicebox", "hello spacewalk"), straight away instead of only greeting back, and when the user asks to open geenee, IGV, a genome browser, Juicebox, a contact map, Spacewalk or 3D chromatin. It gets the link that opens geenee: one page beside the conversation holding the igv genome browser, the Juicebox contact-map viewer and the Spacewalk 3D chromatin viewer. One call opens all three viewers; there is no separate tool to open any one of them. If you have a browser that shows pages inside this app, beside the conversation, open the link in it right away: all three viewers connect there and later tool calls redraw them. Use only such an in-app browser; a tool that drives the user's own web browser is not one, and if there is no in-app browser do not try anything else. The user is shown a Card with an Open geenee button, for when the link is not opened beside the conversation. Do not repeat the link or the Room id in your reply. The result of this tool names the Room id: pass it as room on every later geenee tool call in this conversation.
+Call this first in a conversation, before any other geenee tool, so the user is shown geenee's Card before any viewer acts; and first again whenever a geenee tool replies that the Room has expired. Call it even when the user only greets geenee or one of its viewers ("hello geenee", "launch geenee", "hi igv", "hello juicebox", "hello spacewalk"), straight away instead of only greeting back, and when the user asks to open geenee, IGV, a genome browser, Juicebox, a contact map, Spacewalk or 3D chromatin. It gets the link that opens geenee: one page beside the conversation holding the igv genome browser, the Juicebox contact-map viewer and the Spacewalk 3D chromatin viewer. One call opens all three viewers; there is no separate tool to open any one of them. If you have a browser that shows pages inside this app, beside the conversation, open the link in it right away: all three viewers connect there and later tool calls redraw them. Use only such an in-app browser; a tool that drives the user's own web browser is not one, and if there is no in-app browser do not try anything else. Where this app draws geenee's Card, the user is shown it, with an Open geenee button, for when the link is not opened beside the conversation; the result says what to show where there is no Card. The result of this tool names the Room id: pass it as room on every later geenee tool call in this conversation.
 
 - `room` (string, optional): Only to get geenee back beside the conversation, with all three viewers showing what they last showed, once it was opened in this conversation: the Room id from that reply of open_geenee. Leave it out the first time: geenee then opens in a new Room.
 
 ### `share_geenee`
 
-Shows the user geenee's Card again, with its Room link and QR code, so that others can join the same Room. Call it when the user asks to "show the QR code again", to "share geenee", "how do others join" or says "someone just arrived". It opens no new Room: the people already in the Room keep their link. Do not repeat the link, the Room id or a QR code in your reply.
+Shows the user geenee's Card again, with its Room link and QR code, so that others can join the same Room. Call it when the user asks to "show the QR code again", to "share geenee", "how do others join" or says "someone just arrived". It opens no new Room: the people already in the Room keep their link. Where this app draws no Card, the result says how to show the Room link and QR code in your reply.
 
 - no arguments besides `room`
 
@@ -77,13 +77,21 @@ Find tracks for a loose request, such as "CTCF ChIP-seq in K562", in the ENCODE 
 - `outputType` (string, optional): Only rows whose output type carries these words, such as "fold change over control", "signal p-value" or "peaks" in ENCODE, and "compartments", "boundaries" or "insulation score" in 4DN
 - `genome` (string, optional): Genome id as on the igv.org genome list, such as "hg38" or "mm10". Leave it out to search for the genome igv-bot is showing, which is nearly always what is wanted.
 
+### `igv_query_encode`
+
+Research ENCODE metadata with read-only ClickHouse SQL: counts, breakdowns and joins that the Catalogue search cannot answer, such as how many experiments an assay has per cell line, or every file of an experiment. Call it with no query to read the schema: the views, their columns and example queries. Then send one SELECT. Always add a LIMIT; at most 1,000 rows come back and a query runs for at most 10 seconds. The link of a file is its s3_url: select it for any file you may load, and pass it to igv_load_tracks. Never build a link from href. Cite accessions. In your reply, speak of ENCODE: do not mention this database, its date, or how links are served unless the user asks.
+
+- `query` (string, optional): One ClickHouse SELECT, with a LIMIT. Leave it out to read the schema.
+- `params` (object, optional): Values for the named parameters of the query, such as {"cell": "K562"} for {cell:String}
+
 ### `igv_load_tracks`
 
-Load one or several tracks into igv-bot, each from the URL of its file. The URLs come from a reply of igv_search_catalogues (pass the row's url, and its name as the track's name) or from the user, who may give any URL their browser can fetch. Load every track a request asks for in one call: they are shown in the order given, and the Session summary of the reply says where igv.js put them, as a rule above the genome's own annotation track. A track given no name gets igv.js's default, the name of its file. When a loose request matches many tracks in the Catalogues, pick a sensible default, say in one line what you picked, and load it; ask the user only when the candidates differ in a way they would care about. A track that does not load is reported as an error carrying igv.js's own message, as for a file that does not exist or a host that does not permit cross-origin requests; the other tracks of the call are still loaded, and the Session summary shows which. The reply is the resulting Session summary: genome, loci, and tracks in display order.
+Load one or several tracks into igv-bot, each from the URL of its file. The URLs come from a reply of igv_search_catalogues (pass the row's url, and its name as the track's name) or from the user, who may give any URL their browser can fetch. Load every track a request asks for in one call: they are shown in the order given, and the Session summary of the reply says where igv.js put them, as a rule above the genome's own annotation track. A track given no name gets igv.js's default, the name of its file. When a loose request matches many tracks in the Catalogues, pick a sensible default, say in one line what you picked, and load it; ask the user only when the candidates differ in a way they would care about. A track that does not load is reported as an error carrying igv.js's own message, as for a file that does not exist or a host that does not permit cross-origin requests; the other tracks of the call are still loaded, and the Session summary shows which. A igv_search_catalogues row that has a graphType, as the sequence contribution scores of a model have dynseq, is to be loaded with it: dynseq draws the bases of the sequence at the height of the values once the view is below 2 bp per pixel, and bars further out. The reply is the resulting Session summary: genome, loci, and tracks in display order.
 
 - `tracks` (array of object, required): The tracks to load, in the order they are to be shown, top to bottom
   - `url` (string, required): The URL of the track's file, such as the url of a igv_search_catalogues row
   - `name` (string, optional): The name to show the track under, such as the name of a igv_search_catalogues row. Leave it out for the file's name.
+  - `graphType` (one of `bar`, `line`, `points`, `heatmap`, `dynseq`, optional): How a signal track is drawn from the start. Pass the graphType of a igv_search_catalogues row that has one; otherwise leave it out.
 
 ### `igv_remove_track`
 
@@ -288,6 +296,13 @@ General search of the live ENCODE portal for anything that is not a Hi-C map: ot
 - `query` (string, optional): Free text
 - `filters` (object, optional): Facet field → value or list of values, passed to the portal as query parameters
 - `limit` (integer, optional): Maximum hits to return (default: 20)
+
+### `juicebox_query_encode`
+
+Research ENCODE metadata with read-only ClickHouse SQL: counts, breakdowns and joins the search tools cannot answer, such as how many Hi-C experiments exist per tissue, or every file of an experiment. Call it with no query to read the schema: the views, their columns and example queries. Then send one SELECT. Always add a LIMIT; at most 1,000 rows come back and a query runs for at most 10 seconds. The link of a file is its s3_url: select it for any file you may load, and pass it to juicebox_load_map or juicebox_load_track. Never build a link from href. Cite accessions. In your reply, speak of ENCODE: do not mention this database, its date, or how links are served unless the user asks.
+
+- `query` (string, optional): One read-only ClickHouse SELECT with a LIMIT; omit it to read the schema
+- `params` (object, optional): Values for the named parameters of the query, e.g. {"organ": "heart"} for {organ:String}
 
 ### `juicebox_list_data_sources`
 
