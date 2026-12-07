@@ -65,7 +65,7 @@ pre{background:var(--panel);border:1px solid var(--rule);padding:12px 14px;borde
 <section class="band"><div class="wrap">
 <h1>Merging a version bump publishes Geenee; each app picks it up when it syncs the marketplace</h1>
 <p class="lede">The aidenlab Marketplace is the <code>main</code> branch of <code>aidenlab/plugins</code>. Claude and ChatGPT (through Codex) both read it from there. The release tag doesn't send anything to Marketplace installs: it builds <code>geenee.plugin</code> for organization admins and for the <code>/plugin</code> download link.</p>
-<div class="status" id="status"><span class="dot"></span><span>geenee 1.3.3 is on <code>main</code> (21 Nov 2026). The latest release tag is still <code>geenee--v1.2.0</code>: 1.3.0 to 1.3.3 have no <code>geenee.plugin</code> release yet.</span></div>
+<div class="status" id="status"><span class="dot"></span><span>geenee 1.5.1 is on <code>main</code> (7 Dec 2026), and its release <code>geenee--v1.5.1</code> has <code>geenee.plugin</code> attached.</span></div>
 
 <div class="map" aria-label="Routes an update takes">
   <div class="lane main">
@@ -130,16 +130,15 @@ claude plugin tag plugins/geenee --push</pre></li>
 </ol>
 </div>
 <div>
-<h2>What 1.2.0 changed, and how each part reaches users</h2>
+<h2>What 1.5.1 changed, and how each part reaches users</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Change</th><th>Live for</th></tr></thead>
 <tbody>
-<tr><td><code>share_geenee</code> tool (server, #83)</td><td>Everyone, since the server deploy</td></tr>
-<tr><td>CLI <code>share</code> via curl</td><td>Everyone, since the merge</td></tr>
-<tr><td>CLI <code>share</code> bundled in the plugin, plus the skill's re-share wording</td><td>Each user after their next Sync or update</td></tr>
-<tr><td><code>geenee.plugin</code> 1.2.0</td><td>Org admins: the <a href="https://github.com/aidenlab/plugins/releases/tag/geenee--v1.2.0">GitHub release</a> has it attached</td></tr>
+<tr><td>CNDB companion rule in Spacewalk's <code>load_ensemble</code> and <code>select_ensemble_group</code> descriptions (server, geenee #103)</td><td>Everyone, since the server deploy</td></tr>
+<tr><td>A thin skill that defers to the live tool descriptions (1.5.0, #29), and a regenerated <code>references/tools.md</code> (#30)</td><td>Each user after their next Sync or update</td></tr>
+<tr><td><code>geenee.plugin</code> 1.5.1</td><td>Org admins and <code>geenee-install.3dg.io/plugin</code>: the <a href="https://github.com/aidenlab/plugins/releases/tag/geenee--v1.5.1">GitHub release</a> has it attached</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-top:12px">There's no <code>geenee--v1.1.0</code> tag, and none yet for 1.3.0 to 1.3.3. Those versions reached Marketplace users through <code>main</code>, but no release file was built for them. The release history goes 1.0.0, then 1.2.0.</p>
+<p class="note" style="margin-top:12px">Tool descriptions come live from the server, so a deploy reaches every Host at once. The skill is a copy inside the plugin and changes only with a release, which is why it stays thin. Not every version has a tag: 1.1.0, 1.3.0 to 1.3.2 and 1.5.0 reached Marketplace users through <code>main</code> with no release file. The release history goes 1.0.0, 1.2.0, 1.3.3, 1.4.0, 1.5.1.</p>
 </div>
 </div></section>
 
