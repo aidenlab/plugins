@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "geenee",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Geenee is an agentic and interactive genome browser that lets you discover, visualize, and explore genomic data using natural language",
   "author": {
     "name": "The Aiden Lab",
