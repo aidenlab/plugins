@@ -501,31 +501,35 @@ Create a shareable URL for the current Juicebox session
 
 ### `spacewalk_list_example_ensembles`
 
-List example ensembles to load into Spacewalk: the hosted .sw files of the full Spacewalk app's Load From List, by group, each with its name and URL. An ensemble is the collection of traces in one .sw file (the user may call this "the model"). Use this when the user asks what there is to look at, or names an example without its URL; then pass the URL to spacewalk_load_ensemble.
+List example ensembles to load into Spacewalk: the hosted .sw files of the full Spacewalk app's Load From List, by group, each with its name and URL. An ensemble is the collection of traces in one .sw or .cndb file (the user may call this "the model"). Use this when the user asks what there is to look at, or names an example without its URL; then pass the URL to spacewalk_load_ensemble.
 
 - no arguments besides `room`
 
 ### `spacewalk_load_ensemble`
 
-Load an ensemble into Spacewalk from the URL of its .sw file. An ensemble is the collection of traces in one .sw file (the user may call this "the model"). It opens at its default ensemble group and trace. Use spacewalk_list_example_ensembles for URLs of ensembles to try.
+Load an ensemble into Spacewalk from the URL of its .sw or .cndb file. An ensemble is the collection of traces in one .sw or .cndb file (the user may call this "the model"). It opens at its default ensemble group and trace; once a Viewer has drawn it, the viewer state names that group (groupKey) and the reply lists every group key the ensemble holds. Use spacewalk_list_example_ensembles for URLs of ensembles to try. A .cndb file is a simulated ensemble, such as ENCODE's 3D chromatin models; for an ENCODE file pass its public S3 URL (https://encode-public.s3.amazonaws.com/…), not its encodeproject.org download link. Spacewalk opens a .cndb on hg38.
 
-- `url` (string, required): The URL of the .sw file.
+An ENCODE physical-modeling annotation holds a CNDB and its companions, a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. Following ends when Spacewalk loads another ensemble or no companion is shown.
+
+- `url` (string, required): The URL of the .sw or .cndb file.
 
 ### `spacewalk_select_ensemble_group`
 
-Make one ensemble group of the loaded ensemble current, by its key. An ensemble group is a named subset of the traces in the .sw file; one is current at a time. Spacewalk shows the group at its default trace.
+Make one ensemble group of the loaded ensemble current, by its key. An ensemble group is a named subset of the traces in the file; in a .cndb file it is one chain, keyed like replica3_chr7. One is current at a time. Spacewalk shows the group at its default trace. The group keys are listed in the replies of spacewalk_load_ensemble and spacewalk_read_viewer_state once a Viewer has drawn the ensemble; from then on a key the ensemble does not hold is refused.
+
+An ENCODE physical-modeling annotation holds a CNDB and its companions, a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. Following ends when Spacewalk loads another ensemble or no companion is shown.
 
 - `key` (string, required): The key of the ensemble group.
 
 ### `spacewalk_load_session`
 
-Load a Spacewalk session into the Room: what it shows, from a shareable URL of the full Spacewalk app or of this viewer, or from a bare session string. Only the Spacewalk part is read; the reply says what was ignored, such as IGV tracks and the Hi-C map. A URL that merely points at a session file to fetch is refused. To load a .sw file, use spacewalk_load_ensemble.
+Load a Spacewalk session into the Room: what it shows, from a shareable URL of the full Spacewalk app or of this viewer, or from a bare session string. Only the Spacewalk part is read; the reply says what was ignored, such as IGV tracks and the Hi-C map. A URL that merely points at a session file to fetch is refused. To load a .sw or .cndb file, use spacewalk_load_ensemble.
 
 - `session` (string, required): A shareable URL, or a session string (blob:…).
 
 ### `spacewalk_read_viewer_state`
 
-Read what Spacewalk shows now, without changing it: the viewer state, how many Viewers are connected, and what changed since your last reply that you did not cause. An error only when the Room is unknown or expired.
+Read what Spacewalk shows now, without changing it: the viewer state, how many Viewers are connected, what changed since your last reply that you did not cause, and, with an ensemble loaded, its group keys once a Viewer has reported them (pass one to spacewalk_select_ensemble_group). The viewer state names the current ensemble group (groupKey) once a Viewer has drawn the load. An error only when the Room is unknown or expired.
 
 - no arguments besides `room`
 
