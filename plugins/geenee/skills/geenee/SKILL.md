@@ -1,6 +1,6 @@
 ---
 name: geenee
-description: Drives Geenee, the Aiden Lab's genome workspace holding the igv genome browser, the Juicebox Hi-C contact-map viewer and the Spacewalk 3D chromatin viewer, through the Geenee MCP tools (open_geenee, share_geenee, igv_*, juicebox_*, spacewalk_*), or through the bundled geenee CLI when the MCP connector is not available. Use whenever the user mentions Geenee, IGV, Juicebox, Spacewalk, a genome browser, Hi-C or contact maps, .hic or .sw files, loops, TADs, compartments, 3D chromatin structure or ensembles, ENCODE or 4DN data, bigWig/BED/peak tracks, or asks to open, load, navigate, compare, track, or share a genome view.
+description: Drives Geenee, the Aiden Lab's genome workspace holding the igv genome browser, the Juicebox Hi-C contact-map viewer and the Spacewalk 3D chromatin viewer, through the Geenee MCP tools (open_geenee, share_geenee, igv_*, juicebox_*, spacewalk_*), or through the bundled geenee CLI when the MCP connector is not available. Use whenever the user mentions Geenee, IGV, Juicebox, Spacewalk, a genome browser, Hi-C or contact maps, .hic, .sw or .cndb files, ENCODE 3D chromatin models (physical-modeling annotations), loops, TADs, compartments, 3D chromatin structure or ensembles, ENCODE or 4DN data, bigWig/BED/peak tracks, or asks to open, load, navigate, compare, track, or share a genome view.
 ---
 
 # Geenee: IGV, Juicebox and Spacewalk from the conversation
@@ -45,7 +45,7 @@ Chain calls that do not depend on each other into one `call`, so the user waits 
 
 ## Which viewer
 
-The server's own instructions decide. A request that names a viewer, or something only one shows (a contact map, a bigWig track, a 3D structure), goes to that viewer. A request that fits more than one ("zoom in", "go to MYC", "load the CTCF track", "give me a link") goes to the viewer this conversation last used that can do it; ask only when none of those has been used. Spacewalk has no locus, zoom or tracks, so most such requests fit IGV and Juicebox only. Send to several viewers only when the user asks for that. A tool changes its own viewer only; the page shows the one last driven until the user clicks another tab.
+A request that names a viewer, or something only one shows (a contact map, a bigWig track, a 3D structure), goes to that viewer. A request that fits more than one ("zoom in", "go to MYC", "load the CTCF track", "give me a link") goes to the viewer this conversation last used that can do it; ask only when none of those has been used. Spacewalk has no locus, zoom or tracks, so most such requests fit IGV and Juicebox only. Send to several viewers only when the user asks for that. A tool changes its own viewer only; the page shows the one last driven until the user clicks another tab.
 
 ## First run: make it visible
 
@@ -65,27 +65,9 @@ Load an ENCODE file by the `url` its search result gives, and never build a link
 
 A track of sequence contribution scores (a search row with `graphType` `dynseq`) is loaded with that `graphType`, so its bases show at the height of their scores once zoomed in below 2 bp per pixel.
 
-## IGV in short
+## The tools
 
-- Navigation: `igv_go_to_gene` (gene symbol), `igv_go_to_locus` (`chr8:127,735,434-127,742,951`, a chromosome, `all`, or several loci separated by spaces for side-by-side panels), `igv_zoom_in` / `igv_zoom_out` (factor two per call; the whole-genome view does not zoom), `igv_change_genome` (igv.org genome ids: `hg38`, `hg19`, `mm39`, `hs1`; removes loaded tracks).
-- Data: `igv_search_catalogues` searches the ENCODE and 4DN track catalogues for the current genome by free text and by `biosample`, `assay`, `target`, `outputType`, using the catalogues' own terms (`K562`, `ChIP-seq`, `CTCF`, `fold change over control`). `igv_load_tracks` takes a list of `{url, name}`; the user may also give any URL their browser can fetch.
-- Tracks: `igv_remove_track` and `igv_set_track_height` address tracks by `name` or by `position` (1 = top, as in the Session summary), or `all`. The user also edits by hand, so read `igv_read_session_summary` before acting on "the second track" unless the previous reply just gave the summary.
-- View: `igv_set_crosshairs`, `igv_set_centre_line` (not in the whole-genome view). `igv_set_controls` shows or hides igv's navigation bar together with a Shareable URL strip with a copy button: that is how the user gets a link to the current IGV view.
-
-## Juicebox in short
-
-- Finding maps: `juicebox_search_map_catalogs` (curated ENCODE and 4DN maps; fast; use it first for "find a GM12878 map" or "mouse heart Hi-C"; results carry each map's `.hic` URL; `juicebox_get_map_details` gives one hit's metadata). Use these URLs; never guess an ENCODE accession. `juicebox_search_encode_hic` searches the live ENCODE portal for Hi-C experiments and their companion files (loops, domains, stripes as bedpe; subcompartments as bed; compartments as bigWig). `juicebox_search_encode` finds everything else (ChIP-seq, DNase, ATAC, RNA-seq) to overlay. `juicebox_list_data_sources` and `juicebox_get_data_source_statistics` describe what is searchable. Prefer GRCh38/hg38 unless the user names an assembly, and match a track's assembly to the loaded map.
-- Loading and navigating: `juicebox_load_map(url, name?, normalization?, locus?, panel?)`, default KR, falling back to VC or SCALE if the file lacks KR (`juicebox_select_normalization` lists what is available). `juicebox_goto_locus` takes gene names, `chr1:1,000,000-2,000,000`, whole chromosomes, or two loci for off-diagonal views (`"chr1:1-2000000 chr1:3000000-5000000"`). `juicebox_zoom_in` / `juicebox_zoom_out` are one step each; use `juicebox_goto_locus` with an explicit range for big jumps.
-- Tracks: `juicebox_load_track(url, ...)` for bigWig, bigBed, bedGraph, bed, bedpe, interact and annotation formats (detected by extension; `"genes"` is the built-in gene track), then `juicebox_set_track_color`, `juicebox_set_track_name`, `juicebox_set_track_data_range`, `juicebox_set_track_autoscale`, `juicebox_set_track_log_scale`, `juicebox_remove_track`; `juicebox_list_tracks` shows names and 1-based numbers.
-- Appearance: `juicebox_set_color_scale` (lower the threshold to reveal weak long-range contacts, raise it when the diagonal saturates), `juicebox_set_map_foreground_color`, `juicebox_set_map_background_color`; colors are `#rrggbb`. `juicebox_load_control_map` shows a second map as observed-over-control in the same panel.
-- Panels: a page can hold several maps numbered 1, 2, ... from the left; `juicebox_load_map` with `panel: "new"` opens another. With more than one panel open, every panel-scoped tool requires `panel` (a position, a unique map name, or `"all"`); `juicebox_list_panels` shows what is open, and an error from a missing `panel` lists them. "Show K562 next to GM12878 at MYC": load the first map, `juicebox_load_map` with `panel: "new"` for the second, then `juicebox_goto_locus` with `panel: "all"`. `juicebox_show_panel_controls` shows or hides the bar above every map.
-- Saving and sharing: `juicebox_save_session` returns the session JSON as text (offer to save it to a file), `juicebox_load_session` restores from pasted JSON, a file or a URL, and `juicebox_create_shareable_url` makes a snapshot link that reopens the current map view for anyone.
-
-## Spacewalk in short
-
-- Loading: `spacewalk_list_example_ensembles` lists hosted `.sw` files by group; `spacewalk_load_ensemble(url)` loads one (the user may call an ensemble "the model"). `spacewalk_select_ensemble_group(key)` switches to another named subset of its traces. `spacewalk_load_session` takes a Spacewalk shareable URL or session string; only the Spacewalk part is used.
-- Appearance: `spacewalk_set_render_style` (`ball_and_stick` or `ribbon`; point-cloud ensembles are always point clouds), `spacewalk_step_ball_radius` / `spacewalk_step_stick_radius` (`up` or `down`, one rung of 0–10 per call), `spacewalk_set_background_color` (a crayon name such as `midnight`, or `#rrggbb`), `spacewalk_adjust_background` (one step lighter or darker), `spacewalk_reset_camera` (frame the whole structure).
-- State: `spacewalk_read_viewer_state` shows the current state, how many viewers are connected, and anything the user changed by hand since your last reply. Read it before acting on something the user did in the viewer.
+Each tool's description is served live by geenee and is always current: what the tool does, when to use it, and any step that follows, such as offering the companion .hic and BED of an ENCODE CNDB once Spacewalk loads it. Read it and follow it; this skill does not repeat it.
 
 ## Links
 
@@ -97,4 +79,4 @@ The **Workspace link** (from `open_geenee`, shown again by `share_geenee`) is li
 - Chain searches into loads when the intent is clear ("load the GM12878 map and go to HOXA" is one task).
 - Report tool errors verbatim; most are about the page not being connected, a missing `panel`, or a track name that matches nothing.
 - `juicebox_help` is a user-facing quick start; use it only when the user asks how to use Juicebox.
-- Every tool's arguments: `references/tools.md`.
+- With the CLI, which has no tool descriptions, every tool and its arguments: `references/tools.md`.
