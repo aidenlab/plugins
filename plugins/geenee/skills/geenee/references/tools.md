@@ -1,6 +1,6 @@
 # Geenee tool reference
 
-Generated from the live server's `tools/list` (69 tools) by `scripts/gen-tools-md.py`. Call them as MCP tools when the connector is present, or as `geenee.py call <name> '<json>'` otherwise; names and arguments are identical. Every tool except `open_geenee` also takes `room` (string, required): the Room id from the reply of `open_geenee`. It is left out of the argument lists below; the CLI fills it in.
+Generated from the live server's `tools/list` (72 tools) by `scripts/gen-tools-md.py`. Call them as MCP tools when the connector is present, or as `geenee.py call <name> '<json>'` otherwise; names and arguments are identical. Every tool except `open_geenee` also takes `room` (string, required): the Room id from the reply of `open_geenee`. It is left out of the argument lists below; the CLI fills it in.
 
 ## Contents
 
@@ -12,11 +12,12 @@ Generated from the live server's `tools/list` (69 tools) by `scripts/gen-tools-m
 - Juicebox: status and help: `juicebox_get_server_status`, `juicebox_help`
 - Juicebox: finding data: `juicebox_search_map_catalogs`, `juicebox_get_map_details`, `juicebox_search_encode_hic`, `juicebox_search_encode`, `juicebox_query_encode`, `juicebox_list_data_sources`, `juicebox_get_data_source_statistics`
 - Juicebox: maps and navigation: `juicebox_load_map`, `juicebox_load_control_map`, `juicebox_goto_locus`, `juicebox_zoom_in`, `juicebox_zoom_out`, `juicebox_select_normalization`, `juicebox_set_color_scale`, `juicebox_set_map_foreground_color`, `juicebox_set_map_background_color`
-- Juicebox: panels: `juicebox_list_panels`, `juicebox_close_panel`, `juicebox_show_panel_controls`
+- Juicebox: panels: `juicebox_list_panels`, `juicebox_close_panel`, `juicebox_unload_map`, `juicebox_show_panel_controls`
 - Juicebox: tracks: `juicebox_load_track`, `juicebox_list_tracks`, `juicebox_remove_track`, `juicebox_set_track_color`, `juicebox_set_track_name`, `juicebox_set_track_data_range`, `juicebox_set_track_autoscale`, `juicebox_set_track_log_scale`
 - Juicebox: sessions and sharing: `juicebox_save_session`, `juicebox_load_session`, `juicebox_create_shareable_url`
 - Spacewalk: ensembles and state: `spacewalk_list_example_ensembles`, `spacewalk_load_ensemble`, `spacewalk_select_ensemble_group`, `spacewalk_load_session`, `spacewalk_read_viewer_state`
 - Spacewalk: appearance and camera: `spacewalk_set_render_style`, `spacewalk_step_ball_radius`, `spacewalk_step_stick_radius`, `spacewalk_set_background_color`, `spacewalk_adjust_background`, `spacewalk_reset_camera`
+- Spacewalk: track coloring: `spacewalk_set_track_coloring`, `spacewalk_clear_track_coloring`
 
 ## Opening and sharing the Workspace
 
@@ -404,6 +405,12 @@ Close one panel (contact-map viewer) of the page; the panels to its right move o
 
 - `panel` (integer/string, optional): panel: position from the left (1, 2, ...) or a map name, no "all"; required when more than one panel is open
 
+### `juicebox_unload_map`
+
+Take the contact map off one panel, with its control map and tracks, and leave the panel open and empty, as the page first opens; juicebox_list_panels then shows it with no map, and juicebox_load_map can fill it again. Unlike juicebox_close_panel this works on the last panel too. A panel with no map has nothing to unload, which is not an error.
+
+- `panel` (integer/string, optional): panel: position from the left (1, 2, ...) or a map name, no "all"; required when more than one panel is open
+
 ### `juicebox_show_panel_controls`
 
 Hide or show the Juicebox Panel Controls (the bar above each map with its map name, locus box and menus) on every panel of the page, and on panels opened later: the same switch as the controls button in the page header. It always acts on the whole page, so it takes no panel. Repeating the current state changes nothing; juicebox_list_panels says which it is.
@@ -509,7 +516,9 @@ List example ensembles to load into Spacewalk: the hosted .sw files of the full 
 
 Load an ensemble into Spacewalk from the URL of its .sw or .cndb file. An ensemble is the collection of traces in one .sw or .cndb file (the user may call this "the model"). It opens at its default ensemble group and trace; once a Viewer has drawn it, the viewer state names that group (groupKey) and the reply lists every group key the ensemble holds. Use spacewalk_list_example_ensembles for URLs of ensembles to try. A .cndb file is a simulated ensemble, such as ENCODE's 3D chromatin models; for an ENCODE file pass its public S3 URL (https://encode-public.s3.amazonaws.com/…), not its encodeproject.org download link. Spacewalk opens a .cndb on hg38.
 
-An ENCODE physical-modeling annotation holds a CNDB and its companions, a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. Following ends when Spacewalk loads another ensemble or no companion is shown.
+An ENCODE physical-modeling annotation holds a CNDB and companions: a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome and offer to color the CNDB by its BED. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. When Spacewalk loads another ensemble, remove only the previous CNDB's companions, as spacewalk_load_ensemble says (not a measured .hic). Reloading the same CNDB keeps them.
+
+To remove a previous CNDB's companions: remove its BED from igv and Juicebox with igv_remove_track and juicebox_remove_track, and close the Juicebox panel showing its .hic with juicebox_close_panel. When that is the last panel, unload its .hic with juicebox_unload_map instead. Never remove a measured .hic. Say in one line what was removed.
 
 - `url` (string, required): The URL of the .sw or .cndb file.
 
@@ -517,13 +526,13 @@ An ENCODE physical-modeling annotation holds a CNDB and its companions, a simula
 
 Make one ensemble group of the loaded ensemble current, by its key. An ensemble group is a named subset of the traces in the file; in a .cndb file it is one chain, keyed like replica3_chr7. One is current at a time. Spacewalk shows the group at its default trace. The group keys are listed in the replies of spacewalk_load_ensemble and spacewalk_read_viewer_state once a Viewer has drawn the ensemble; from then on a key the ensemble does not hold is refused.
 
-An ENCODE physical-modeling annotation holds a CNDB and its companions, a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. Following ends when Spacewalk loads another ensemble or no companion is shown.
+An ENCODE physical-modeling annotation holds a CNDB and companions: a simulated .hic and a subcompartment BED. When its CNDB loads alone, offer its companions in one line, found with juicebox_search_encode, type File, filters {"dataset":"/annotations/ENCSR…/"}. If accepted, its BED goes to igv and Juicebox. Once the companions load, move igv and Juicebox to Spacewalk's chromosome and offer to color the CNDB by its BED. While Spacewalk shows that CNDB and igv or Juicebox shows a companion, igv and Juicebox follow Spacewalk's chromosome with all they show, a measured .hic too; read Spacewalk's state each turn. When Spacewalk loads another ensemble, remove only the previous CNDB's companions, as spacewalk_load_ensemble says (not a measured .hic). Reloading the same CNDB keeps them.
 
 - `key` (string, required): The key of the ensemble group.
 
 ### `spacewalk_load_session`
 
-Load a Spacewalk session into the Room: what it shows, from a shareable URL of the full Spacewalk app or of this viewer, or from a bare session string. Only the Spacewalk part is read; the reply says what was ignored, such as IGV tracks and the Hi-C map. A URL that merely points at a session file to fetch is refused. To load a .sw or .cndb file, use spacewalk_load_ensemble.
+Load a Spacewalk session into the Room: what it shows, from a shareable URL of the full Spacewalk app or of this viewer, or from a bare session string. Only the Spacewalk part is loaded. A full-app session colored by a checked IGV track keeps that track coloring, unless the track is a format Spacewalk cannot color from, such as bigWig; the reply says what it was colored from, or why not. The IGV tracks and the Hi-C map are not loaded into igv or Juicebox; the reply lists the IGV tracks by name and URL, to load into igv if the user wants them. A URL that merely points at a session file to fetch is refused. To load a .sw or .cndb file, use spacewalk_load_ensemble.
 
 - `session` (string, required): A shareable URL, or a session string (blob:…).
 
@@ -568,5 +577,22 @@ Make the color behind the 3D structure one step lighter or darker, keeping its h
 ### `spacewalk_reset_camera`
 
 Put the camera back where Spacewalk frames the whole 3D structure.
+
+- no arguments besides `room`
+
+## Spacewalk: track coloring
+
+### `spacewalk_set_track_coloring`
+
+Color the beads of the loaded ensemble by a genome track: each bead takes the color of the track's features over its genomic extent. Give the URL of the track file and the name it goes by; Spacewalk fetches and reads the file itself. Track coloring holds one track, so this replaces any track already set. It ends when another ensemble loads or a color ramp is picked; spacewalk_clear_track_coloring ends it too. The viewer state holds it as trackColoring in structureAppearance. If the Viewer cannot draw it (the file cannot be fetched, or is not a track it reads), the reply says why and track coloring stays set until cleared.
+
+Once a CNDB's companions load, offer in one line to color the CNDB by its subcompartment BED. If accepted, call spacewalk_set_track_coloring with that BED's URL and name, from the search that found the companions. Offer only for that BED; color from any other BED only when the user asks, naming the track. If the reply says the Viewer couldn't draw it, call spacewalk_clear_track_coloring and tell the user why. Track coloring ends when Spacewalk loads another ensemble or the user picks a color ramp on the Viewer; mention this only if asked.
+
+- `url` (string, required): The URL of the track file.
+- `name` (string, required): The name the track goes by, such as its name in igv.
+
+### `spacewalk_clear_track_coloring`
+
+End track coloring: the beads go back to the color ramp.
 
 - no arguments besides `room`
