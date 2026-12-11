@@ -27,7 +27,7 @@ GROUPS = [
     ("Juicebox: maps and navigation", ["juicebox_load_map", "juicebox_load_control_map", "juicebox_goto_locus", "juicebox_zoom_in",
                                        "juicebox_zoom_out", "juicebox_select_normalization", "juicebox_set_color_scale",
                                        "juicebox_set_map_foreground_color", "juicebox_set_map_background_color"]),
-    ("Juicebox: panels", ["juicebox_list_panels", "juicebox_close_panel", "juicebox_show_panel_controls"]),
+    ("Juicebox: panels", ["juicebox_list_panels", "juicebox_close_panel", "juicebox_unload_map", "juicebox_show_panel_controls"]),
     ("Juicebox: tracks", ["juicebox_load_track", "juicebox_list_tracks", "juicebox_remove_track", "juicebox_set_track_color",
                           "juicebox_set_track_name", "juicebox_set_track_data_range", "juicebox_set_track_autoscale",
                           "juicebox_set_track_log_scale"]),
@@ -36,6 +36,7 @@ GROUPS = [
                                         "spacewalk_load_session", "spacewalk_read_viewer_state"]),
     ("Spacewalk: appearance and camera", ["spacewalk_set_render_style", "spacewalk_step_ball_radius", "spacewalk_step_stick_radius",
                                           "spacewalk_set_background_color", "spacewalk_adjust_background", "spacewalk_reset_camera"]),
+    ("Spacewalk: track coloring", ["spacewalk_set_track_coloring", "spacewalk_clear_track_coloring"]),
 ]
 
 
