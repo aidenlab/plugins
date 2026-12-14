@@ -25,8 +25,8 @@ The assistant returns a Geenee link; open it in a tab, and you watch the Juicebo
 | Path | What |
 |---|---|
 | `.claude-plugin/plugin.json` | Claude manifest |
-| `.mcp.json` | the `Geenee` remote MCP server (Claude) |
-| `plugin.json`, `mcp.json` | the same for ChatGPT / Codex (Agent Plugins layout) |
+| `.codex-plugin/plugin.json` | ChatGPT / Codex manifest |
+| `.mcp.json` | the `Geenee` remote MCP server, read by both manifests |
 | `skills/geenee/SKILL.md` | workflow guidance, loaded on demand |
 | `skills/geenee/references/` | `tools.md` (generated from the server's `tools/list`), `cli.md` |
 | `skills/geenee/scripts/` | `geenee.py` / `geenee.mjs`, the connector-free CLI |

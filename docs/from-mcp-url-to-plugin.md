@@ -13,8 +13,8 @@ Written for someone who has built and shipped an MCP server (geenee) by handing 
 | Piece | File(s) in this repo | What it does |
 |---|---|---|
 | Marketplace catalog | `.claude-plugin/marketplace.json` (Claude), `.agents/plugins/marketplace.json` (ChatGPT/Codex) | Lists the plugins in this repo, with their versions and where each one lives. |
-| Plugin manifest | `plugins/geenee/.claude-plugin/plugin.json` (Claude), `plugins/geenee/plugin.json` (ChatGPT/Codex) | Name, version, description, icon, and a pointer to the MCP config. |
-| MCP server config | `plugins/geenee/.mcp.json` (Claude, `type: http`), `plugins/geenee/mcp.json` (portable, `type: streamable-http`) | **Your URL lives here.** Installing the plugin installs the connection, so nobody pastes the URL. |
+| Plugin manifest | `plugins/geenee/.claude-plugin/plugin.json` (Claude), `plugins/geenee/.codex-plugin/plugin.json` (ChatGPT/Codex) | Name, version, description, icon, and a pointer to the MCP config. |
+| MCP server config | `plugins/geenee/.mcp.json` (`type: http`, read by both manifests) | **Your URL lives here.** Installing the plugin installs the connection, so nobody pastes the URL. |
 | Skill | `plugins/geenee/skills/geenee/SKILL.md` + `references/` + `scripts/` | Instructions the assistant loads when a conversation is about genomes, Hi-C, IGV and so on. |
 | One-line installer | `INSTALL-PROMPT.md`, served by `install-worker/` at `geenee-install.3dg.io` | The user pastes one sentence, and the assistant reads this file and walks them through setup. |
 
@@ -80,7 +80,7 @@ geenee works with tools alone, and the skill makes the model *good* at it.
 
 1. Branch.
 2. Make the change: the skill, a regenerated `tools.md` (`scripts/gen-tools-md.py`), the URL, and so on.
-3. **Bump `version` in all four manifests** (`plugins/geenee/.claude-plugin/plugin.json`, `plugins/geenee/plugin.json`, and the `geenee` entry in both `marketplace.json` files). Without a bump, existing users won't get the change. **Never change `name: geenee`**: it's the install id, and renaming it breaks every existing install (which is how `juicebot` got stuck with a confusing name).
+3. **Bump `version` in all four manifests** (`plugins/geenee/.claude-plugin/plugin.json`, `plugins/geenee/.codex-plugin/plugin.json`, and the `geenee` entry in both `marketplace.json` files). Without a bump, existing users won't get the change. **Never change `name: geenee`**: it's the install id, and renaming it breaks every existing install (which is how `juicebot` got stuck with a confusing name).
 4. Validate: `claude plugin validate . && claude plugin validate ./plugins/geenee`, then `scripts/test-cli.sh`. If you touched the Claude install steps, edit both copies (README.md and INSTALL-PROMPT.md); `scripts/check-install-steps.sh` checks they match. Before merging a version bump, run the Host check (see [maintaining.md](maintaining.md)).
 5. Try it without touching your own setup: `CLAUDE_CONFIG_DIR=$(mktemp -d) claude plugin marketplace add ./ && CLAUDE_CONFIG_DIR=… claude plugin install geenee@aidenlab`, or in your normal Claude Code `/plugin marketplace add ./`.
 6. PR, merge, then `claude plugin tag plugins/geenee --push`. That pushes `geenee--v<version>`, and the release workflow attaches `geenee.plugin` to a GitHub release.

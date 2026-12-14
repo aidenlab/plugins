@@ -1,0 +1,47 @@
+{
+  "name": "geenee",
+  "version": "1.5.3",
+  "description": "Geenee is an agentic and interactive genome browser that lets you discover, visualize, and explore genomic data using natural language",
+  "author": {
+    "name": "The Aiden Lab",
+    "url": "https://aidenlab.org"
+  },
+  "homepage": "https://github.com/aidenlab/geenee",
+  "repository": "https://github.com/aidenlab/plugins",
+  "license": "MIT",
+  "keywords": [
+    "geenee",
+    "igv",
+    "genome-browser",
+    "hi-c",
+    "juicebox",
+    "spacewalk",
+    "genomics",
+    "3d-genome",
+    "chromatin",
+    "encode",
+    "4dn",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Geenee",
+    "shortDescription": "Agentic browser for genomic data in all dimensions!",
+    "longDescription": "Geenee brings together IGV, Juicebox, and Spacewalk in a single interactive workspace alongside your conversation. Ask a biological question or describe what you'd like to see, and Geenee will find relevant datasets from ENCODE, load them into the appropriate viewers, and help you explore and interpret the data. From comparing gene regulation across cell types to examining chromatin loops and predicted the regulatory effects of DNA sequences, Geenee lets you interact with genomic data without having to manually search for experiments, download files, or configure browsers.The workspace opens in a browser tab that must remain open during your session. Geenee connects to the Aiden Lab's hosted MCP server and requires no account.",
+    "developerName": "The Aiden Lab",
+    "category": "Science",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://aidenlab.org",
+    "defaultPrompt": [
+      "Show me what enhancer-promoter loops look like in the human heart vs human colon.",
+      "Show me which DNA bases contribute to chromatin accessibility using ChromBPNet predictions.",
+      "Show me a 3D physical model for Chr10 in an ovary tissue."
+    ],
+    "brandColor": "#d99a2b",
+    "composerIcon": "./assets/icon-128.png",
+    "logo": "./assets/icon.png"
+  }
+}
