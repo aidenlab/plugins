@@ -8,9 +8,8 @@
 plugins/geenee/                     the Geenee plugin
   .claude-plugin/plugin.json        Claude manifest (icon: ./assets/icon.png)
   .claude-plugin/icon.png           copy of assets/icon.png, by the first-party convention (docs/claude-plugin-icon-and-marketplace-name.md)
-  .mcp.json                         Claude MCP server (type: http)
-  plugin.json                       portable Agent Plugins manifest (Codex)
-  mcp.json                          portable MCP server (type: streamable-http)
+  .codex-plugin/plugin.json         Codex manifest (ChatGPT desktop, Codex CLI); display metadata under `interface`
+  .mcp.json                         MCP server (type: http), read by both manifests
   skills/geenee/SKILL.md            the skill, shared by all
   skills/geenee/scripts/            geenee.py / geenee.mjs: connector-free CLI over HTTPS
   skills/geenee/references/         tools.md (generated from tools/list), cli.md
@@ -27,10 +26,11 @@ docs/update-flow.html               how a change reaches users in each app
 
 ## Rules
 
-- **Server URL** is `https://geenee.3dg.io/mcp`. To change it, edit both MCP files, `SERVERS` in both CLI scripts, the default in `scripts/gen-tools-md.py`, and the docs (`grep -rn geenee.3dg.io .`).
+- **Server URL** is `https://geenee.3dg.io/mcp`. To change it, edit `.mcp.json`, `SERVERS` in both CLI scripts, the default in `scripts/gen-tools-md.py`, and the docs (`grep -rn geenee.3dg.io .`).
 - **Bump `version`** in all four manifests on any change. Users update with `claude plugin marketplace update aidenlab` + `claude plugin update geenee@aidenlab`, or `codex plugin marketplace upgrade aidenlab`.
 - **Marketplace only** ([ADR 0001](adr/0001-marketplace-only-distribution.md)). Never document adding the server URL by hand as an install route.
 - **The Claude click-through steps** live between `<!-- claude-steps -->` markers in `README.md` (canonical) and `INSTALL-PROMPT.md` (sent word for word). Edit both; `scripts/check-install-steps.sh` (also run in CI) catches drift.
+- **No root `plugin.json`.** Codex treats a plugin with a root Agent Plugins manifest (`plugin.json` with the agent-plugins.org `$schema`) as an agent plugin and shows the model at most 64,000 bytes of its tools: 23 of Geenee's 69 on Codex 0.173.0, without `open_geenee`. The root manifest wins when both are present, so adding one back brings the limit back ([openai/codex#44308](https://github.com/openai/codex/issues/44308)). The Codex manifest allows three `interface.defaultPrompt` entries.
 - **Never rename the plugin `name`.** It is the install id; a rename breaks every install.
 
 ## Commands
